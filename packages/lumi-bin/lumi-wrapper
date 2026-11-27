@@ -1,0 +1,7 @@
+#!/bin/sh
+
+# WebKit's DMA-BUF renderer can fail with some graphics drivers and leave the
+# webview blank. Keep the shared-memory transport for Lumi only.
+export WEBKIT_DMABUF_RENDERER_FORCE_SHM="${WEBKIT_DMABUF_RENDERER_FORCE_SHM:-1}"
+
+exec /usr/lib/lumi/lumi "$@"
