@@ -1,0 +1,32 @@
+# Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
+pkgname=python-pdfplumber
+pkgver=0.11.11
+pkgrel=1
+pkgdesc="Plumb PDFs for text, tables and geometry"
+arch=('any')
+url="https://github.com/jsvine/pdfplumber"
+license=('MIT')
+depends=(
+  'python'
+  'python-pdfminer'
+  'python-pillow'
+  'python-pypdfium2'
+)
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+source=("$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/96/22/6673c563900b0c69d48d4e7f57db296900375b3c2de776e7527a8fae3735/pdfplumber-0.11.11.tar.gz")
+sha256sums=('e38eb7d3a4c822f93067cf6694dcec655f032619f4bd41ebd34f882fc22fbb87')
+
+build() {
+  cd "pdfplumber-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pdfplumber-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
