@@ -10,8 +10,8 @@ depends=(
   'python'
   'python-pdfminer'
   'python-pillow'
-  'python-pypdfium2'
 )
+optdepends=('python-pypdfium2: render pages to images')
 makedepends=(
   'python-build'
   'python-installer'
