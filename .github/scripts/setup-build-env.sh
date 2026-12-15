@@ -9,7 +9,9 @@ pacman-key --populate archlinux
 # Trust the published forge repository so makepkg -s can resolve depends
 # on packages this repository itself publishes (for example nim-client-git
 # depends on python-json-repair). The public key in signing_key.asc is the
-# same key the publish job verifies against the signing secret.
+# same key the publish job verifies against the signing secret. A provider
+# package must publish in an earlier push than its consumer: packages build
+# in parallel and resolve depends only from the published repository.
 pacman-key --add signing_key.asc
 pacman-key --lsign-key "$(gpg --with-colons --show-keys signing_key.asc | awk -F: '$1 == "fpr" {print $10; exit}')"
 cat >>/etc/pacman.conf <<'EOF'
@@ -17,7 +19,7 @@ cat >>/etc/pacman.conf <<'EOF'
 SigLevel = Required DatabaseOptional
 Server = https://athaurian.github.io/forge
 EOF
-pacman -Sy --noconfirm --noprogressbar
+.github/scripts/retry.sh pacman -Sy --noconfirm --noprogressbar
 
 # Build for x86-64-v3 with LTO and mold, and raise the zstd compression
 # level so published packages stay small.

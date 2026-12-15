@@ -1,14 +1,15 @@
 # Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
 _pkgname=calpdf
 pkgname=${_pkgname}-git
-pkgver=0.0.0.r139.g8da66bf
-pkgrel=1
+pkgver=0.0.0.r140.g3fb2e65
+pkgrel=2
 pkgdesc="PDF toolkit to run alongside Calibre: download and swap covers, shrink PDFs, and export or rewrite bookmarks (git)"
 arch=('any')
 url="https://github.com/athaurian/$_pkgname"
 license=('MIT')
 depends=(
   'python'
+  'python-click'
   'python-pikepdf'
   'python-pillow'
   'python-typer'
@@ -16,13 +17,15 @@ depends=(
   'python-rich'
   'python-httpx'
   'python-json-repair'
+  'python-pypdf'
+  'python-regex'
+  'python-pdfplumber'
   'nim-client-git'
 )
 makedepends=('python-build' 'python-installer' 'python-wheel' 'python-hatchling' 'git')
 optdepends=(
   'qpdf: optimize command'
   'ghostscript: --strip-color-profiles option'
-  'python-pdfplumber: layout command'
 )
 provides=("$_pkgname")
 conflicts=("$_pkgname")
