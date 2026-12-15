@@ -6,6 +6,19 @@ pacman-key --populate archlinux
 .github/scripts/retry.sh pacman -Syu --noconfirm --noprogressbar
 .github/scripts/retry.sh pacman -S --noconfirm --needed --noprogressbar git mold pacman-contrib
 
+# Trust the published forge repository so makepkg -s can resolve depends
+# on packages this repository itself publishes (for example nim-client-git
+# depends on python-json-repair). The public key in signing_key.asc is the
+# same key the publish job verifies against the signing secret.
+pacman-key --add signing_key.asc
+pacman-key --lsign-key "$(gpg --with-colons --show-keys signing_key.asc | awk -F: '$1 == "fpr" {print $10; exit}')"
+cat >>/etc/pacman.conf <<'EOF'
+[forge]
+SigLevel = Required DatabaseOptional
+Server = https://athaurian.github.io/forge
+EOF
+pacman -Sy --noconfirm --noprogressbar
+
 # Build for x86-64-v3 with LTO and mold, and raise the zstd compression
 # level so published packages stay small.
 sed -i 's/-march=x86-64 -mtune=generic/-march=x86-64-v3/g' /etc/makepkg.conf

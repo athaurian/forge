@@ -1,0 +1,27 @@
+# Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
+pkgname=python-json-repair
+pkgver=0.64.10
+pkgrel=1
+pkgdesc="Repair malformed JSON strings"
+arch=('any')
+url="https://github.com/mangiucugna/json_repair"
+license=('MIT')
+depends=('python')
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+source=("$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/a1/9c/1128b9589faeeafe8781d681b41e48cd50bec29f55be83f6ac735aa98db7/json_repair-0.64.10.tar.gz")
+sha256sums=('5ecac863042edc067673a6d94f900c8f52840346107068e5f03422c84ce1666d')
+
+build() {
+  cd "json_repair-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "json_repair-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

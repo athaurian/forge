@@ -50,6 +50,7 @@ To see everything that's published, run `pacman -Sl forge`.
 | `orchis-theme-4px`            | Orchis GTK theme built with 4px rounded corners                                                                                              |
 | `otf-geist-mono-nerd-trimmed` | Geist Mono Nerd Font Mono, trimmed to the four styles the desktop uses                                                                       |
 | `polybar-pinned`              | Fast and easy-to-use status bar with the right modules pinned to the bar edge                                                                |
+| `python-json-repair`          | Repair malformed JSON strings                                                                                                                |
 | `swayfx-git`                  | Sway compositor with shadows, blur, and rounded corners, built against wlroots 0.20 (git)                                                    |
 | `wayfreeze-git`               | Freeze the screen to draw a selection and take a screenshot without movement underneath (git)                                                |
 | `xdg-terminal-exec-git`       | Open the user's preferred terminal emulator from apps and scripts (git)                                                                      |
