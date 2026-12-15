@@ -1,8 +1,8 @@
 # Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
 _pkgname=calpdf
 pkgname=${_pkgname}-git
-pkgver=0.0.0.r140.g3fb2e65
-pkgrel=2
+pkgver=0.0.0.r142.g9de9a3b
+pkgrel=1
 pkgdesc="PDF toolkit to run alongside Calibre: download and swap covers, shrink PDFs, and export or rewrite bookmarks (git)"
 arch=('any')
 url="https://github.com/athaurian/$_pkgname"
