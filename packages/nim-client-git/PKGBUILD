@@ -1,0 +1,41 @@
+# Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
+_pkgname=nim-client
+pkgname=${_pkgname}-git
+pkgver=0.0.0.r3.gc9c76de
+pkgrel=1
+pkgdesc="Shared NVIDIA NIM client for the PDF ecosystem (git)"
+arch=('any')
+url="https://github.com/athaurian/$_pkgname"
+license=('MIT')
+depends=(
+  'python'
+  'python-httpx'
+  'python-json-repair'
+)
+makedepends=('python-build' 'python-installer' 'python-wheel' 'python-hatchling' 'git')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("$_pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/$_pkgname"
+  local desc
+  if desc="$(git describe --long --tags --abbrev=7 2>/dev/null)"; then
+    printf '%s\n' "$desc" | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+  else
+    printf "0.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+  fi
+}
+
+build() {
+  cd "$srcdir/$_pkgname"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$srcdir/$_pkgname"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+}
