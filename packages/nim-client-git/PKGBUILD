@@ -1,7 +1,7 @@
 # Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
 _pkgname=nim-client
 pkgname=${_pkgname}-git
-pkgver=0.0.0.r3.gc9c76de
+pkgver=0.0.0.r6.g58f3ec9
 pkgrel=1
 pkgdesc="Shared NVIDIA NIM client for the PDF ecosystem (git)"
 arch=('any')
