@@ -49,6 +49,7 @@ To see everything that's published, run `pacman -Sl forge`.
 | `lumi-bin`                    | Desktop companion for Fasilkom UI students that tracks SCELE deadlines, SLCM classes, rain alerts, lyrics, and study rooms (prebuilt binary) |
 | `lutgen-cli-git`              | Recolor images to match a color theme such as Catppuccin, Gruvbox, or Nord (git)                                                             |
 | `opencode-desktop-git`        | OpenCode desktop client built on Rune (git)                                                                                                  |
+| `opencode-git`                | The open source coding agent (git)                                                                                                           |
 | `orchis-theme-4px`            | Orchis GTK theme built with 4px rounded corners                                                                                              |
 | `otf-geist-mono-nerd-trimmed` | Geist Mono Nerd Font Mono, trimmed to the four styles the desktop uses                                                                       |
 | `polybar-pinned`              | Fast and easy-to-use status bar with the right modules pinned to the bar edge                                                                |

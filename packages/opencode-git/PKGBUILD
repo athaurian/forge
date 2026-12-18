@@ -1,0 +1,67 @@
+# Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
+# Contributor: Sasha Marie te Rehorst <sasha.marieterehorst@gmail.com>
+# Contributor: pngdeity <pngdeity@tutanota.com>
+_pkgname=opencode
+pkgname=${_pkgname}-git
+pkgver=2.6.4.r36.g4a90aee
+pkgrel=1
+pkgdesc="The open source coding agent (git)"
+arch=('x86_64')
+url="https://github.com/anomalyco/opencode"
+license=('MIT')
+depends=('curl' 'fzf' 'git' 'glibc' 'icu' 'ripgrep')
+makedepends=('bun' 'git')
+optdepends=(
+  'wl-clipboard: clipboard support on Wayland'
+  'xclip: clipboard support on X11'
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+# The CLI is a Bun standalone, and its JavaScript bundle is in trailing
+# data that no section table describes, so stripping produces a bare runtime.
+options=('!debug' '!strip')
+source=("$_pkgname::git+$url.git#branch=dev"
+  'models.dev-api.json::https://models.dev/api.json')
+sha256sums=('SKIP'
+  'SKIP')
+
+# pkgver reads the version from package.json and counts commits since the
+# release tag's merge base. Release tags are not ancestors of dev.
+pkgver() {
+  cd "$_pkgname"
+  local version tag base rev hash
+  version=$(sed -n 's/^[[:space:]]*"version": "\([^"]*\)",$/\1/p' package.json | head -n1)
+  tag="v${version}"
+  base=$(git merge-base HEAD "$tag" 2>/dev/null) || base=$(git rev-list --max-parents=0 HEAD | tail -1)
+  rev=$(git rev-list --count "${base}..HEAD")
+  hash=$(git rev-parse --short=7 HEAD)
+  printf '%s.r%s.g%s\n' "${version:-0.0.0}" "$rev" "$hash"
+}
+
+prepare() {
+  cd "$_pkgname"
+  bun install --frozen-lockfile --ignore-scripts
+}
+
+build() {
+  cd "$_pkgname/packages/cli"
+  OPENCODE_VERSION=$pkgver \
+    OPENCODE_MODELS_SNAPSHOT="$srcdir/models.dev-api.json" \
+    OPENCODE_TARGET=linux-x64 \
+    bun run script/build.ts --skip-install --skip-web-ui
+}
+
+package() {
+  cd "$_pkgname"
+
+  install -Dm755 \
+    "packages/cli/dist/cli-linux-x64/bin/opencode" \
+    "$pkgdir/usr/bin/opencode"
+
+  SHELL=/bin/bash "$pkgdir/usr/bin/opencode" completion |
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/bash-completion/completions/opencode"
+  SHELL=/bin/zsh "$pkgdir/usr/bin/opencode" completion |
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/zsh/site-functions/_opencode"
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
