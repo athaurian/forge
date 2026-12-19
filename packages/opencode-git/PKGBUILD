@@ -54,6 +54,11 @@ prepare() {
   bsdtar -xf "$srcdir/powershell-$_pwshver-linux-x64.tar.gz" -C "$srcdir/pwsh"
   chmod +x "$srcdir/pwsh/pwsh"
 
+  # cargo 1.100 stores build script output in build/<package>/<hash>/out,
+  # and web.ps1 only matches the 1.99 layout (build/<package>-<hash>/out).
+  # Accept both until the script is updated upstream.
+  "$srcdir/pwsh/pwsh" -NoProfile -Command '(Get-Content -Raw packages/desktop/scripts/web.ps1).Replace("opencode-desktop-[0-9a-f]+","opencode-desktop(-[0-9a-f]+|[/\\][0-9a-f]+)") | Set-Content -NoNewline packages/desktop/scripts/web.ps1'
+
   # web.ps1 refuses a wasm-bindgen CLI that differs from Cargo.lock, and the
   # repository package tracks another version, so build the pinned one.
   local wasm_bindgen
