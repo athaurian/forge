@@ -2,6 +2,10 @@
 # Contributor: Sasha Marie te Rehorst <sasha.marieterehorst@gmail.com>
 # Contributor: pngdeity <pngdeity@tutanota.com>
 _pkgname=opencode
+# The Rune Web app is built by web.ps1 and embedded in the CLI binary.
+# Powershell is AUR-only, so the portable release is unpacked from source.
+_pwshver=7.7.1
+_pwshsha256=a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb
 pkgname=${_pkgname}-git
 pkgver=2.6.4.r36.g4a90aee
 pkgrel=1
@@ -10,7 +14,7 @@ arch=('x86_64')
 url="https://github.com/anomalyco/opencode"
 license=('MIT')
 depends=('curl' 'fzf' 'git' 'glibc' 'icu' 'ripgrep')
-makedepends=('bun' 'git')
+makedepends=('binaryen' 'bun' 'git' 'rust-wasm')
 optdepends=(
   'wl-clipboard: clipboard support on Wayland'
   'xclip: clipboard support on X11'
@@ -21,9 +25,13 @@ conflicts=("$_pkgname")
 # data that no section table describes, so stripping produces a bare runtime.
 options=('!debug' '!strip')
 source=("$_pkgname::git+$url.git#branch=dev"
-  'models.dev-api.json::https://models.dev/api.json')
+  'models.dev-api.json::https://models.dev/api.json'
+  "powershell-$_pwshver-linux-x64.tar.gz::https://github.com/PowerShell/PowerShell/releases/download/v$_pwshver/powershell-$_pwshver-linux-x64.tar.gz")
+# The pwsh tar file is unpacked into its own directory in prepare().
+noextract=("powershell-$_pwshver-linux-x64.tar.gz")
 sha256sums=('SKIP'
-  'SKIP')
+  'SKIP'
+  "$_pwshsha256")
 
 # pkgver reads the version from package.json and counts commits since the
 # release tag's merge base. Release tags are not ancestors of dev.
@@ -41,14 +49,33 @@ pkgver() {
 prepare() {
   cd "$_pkgname"
   bun install --frozen-lockfile --ignore-scripts
+
+  mkdir -p "$srcdir/pwsh"
+  bsdtar -xf "$srcdir/powershell-$_pwshver-linux-x64.tar.gz" -C "$srcdir/pwsh"
+  chmod +x "$srcdir/pwsh/pwsh"
+
+  # web.ps1 refuses a wasm-bindgen CLI that differs from Cargo.lock, and the
+  # repository package tracks another version, so build the pinned one.
+  local wasm_bindgen
+  wasm_bindgen=$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;q}' packages/desktop/Cargo.lock)
+  cargo install wasm-bindgen-cli --version "$wasm_bindgen" --locked --root "$srcdir/wasm-bindgen"
 }
 
 build() {
+  # Embed the Rune Web app, which pairing links open in a browser.
+  # OPENCODE_WEB_FAST uses thin LTO to keep the wasm build short.
+  (
+    cd "$_pkgname/packages/desktop"
+    PATH="$srcdir/wasm-bindgen/bin:$PATH" OPENCODE_WEB_FAST=1 \
+      "$srcdir/pwsh/pwsh" -NoProfile -File scripts/web.ps1 -NoServe -Out "$srcdir/web"
+  )
+
   cd "$_pkgname/packages/cli"
   OPENCODE_VERSION=$pkgver \
     OPENCODE_MODELS_SNAPSHOT="$srcdir/models.dev-api.json" \
+    OPENCODE_WEB_DIR="$srcdir/web" \
     OPENCODE_TARGET=linux-x64 \
-    bun run script/build.ts --skip-install --skip-web-ui
+    bun run script/build.ts --skip-install
 }
 
 package() {
