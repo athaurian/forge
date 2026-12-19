@@ -68,10 +68,12 @@ prepare() {
 
 build() {
   # Embed the Rune Web app, which pairing links open in a browser.
-  # OPENCODE_WEB_FAST uses thin LTO to keep the wasm build short.
+  # OPENCODE_WEB_FAST uses thin LTO to keep the wasm build short, and
+  # GITHUB_STEP_SUMMARY is unset because it names a runner file that the
+  # build user cannot write.
   (
     cd "$_pkgname/packages/desktop"
-    PATH="$srcdir/wasm-bindgen/bin:$PATH" OPENCODE_WEB_FAST=1 \
+    env -u GITHUB_STEP_SUMMARY PATH="$srcdir/wasm-bindgen/bin:$PATH" OPENCODE_WEB_FAST=1 \
       "$srcdir/pwsh/pwsh" -NoProfile -File scripts/web.ps1 -NoServe -Out "$srcdir/web"
   )
 
