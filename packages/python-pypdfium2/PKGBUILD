@@ -1,6 +1,6 @@
 # Maintainer: Hanif Ilham Athaurrahman <319663671+athaurian@users.noreply.github.com>
 pkgname=python-pypdfium2
-pkgver=5.15.2
+pkgver=5.16.0
 pkgrel=1
 pkgdesc="Python bindings to PDFium"
 arch=('x86_64')
@@ -8,8 +8,8 @@ url="https://github.com/pypdfium2-team/pypdfium2"
 license=('Apache-2.0' 'BSD-3-Clause')
 depends=('python')
 makedepends=('python-installer')
-source=("pypdfium2-$pkgver-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl::https://files.pythonhosted.org/packages/c8/e5/2e668bc1bc6fe22f9006694b5571a2dd2c9b874d6a21d16ee839c8f7f6ea/pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl")
-sha256sums=('dc31aea5b0fb9fefc9b537a65f4113980b2c40798445736a7e6565bc85161e37')
+source=("pypdfium2-$pkgver-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl::https://files.pythonhosted.org/packages/20/28/d021e6719da9ebceb75703cf14f7a497aca52e6540061cee6c3194108fd5/pypdfium2-5.16.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl")
+sha256sums=('0e3db86fab2a61f32fee081bad893fd7935bf2ff48f1dadd4d38d53d27058e75')
 
 package() {
   python -m installer --destdir="$pkgdir" "$srcdir/pypdfium2-$pkgver-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
