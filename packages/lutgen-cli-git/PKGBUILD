@@ -4,7 +4,7 @@
 _pkgname=lutgen
 pkgname=lutgen-cli-git
 pkgver=1.1.1.r9.gdccb0c8
-pkgrel=1
+pkgrel=2
 pkgdesc="Recolor images to match a color theme such as Catppuccin, Gruvbox, or Nord (git)"
 arch=('x86_64')
 url="https://github.com/ozwaldorf/lutgen-rs"
@@ -20,9 +20,12 @@ pkgver() {
   cd "$srcdir/$pkgname"
   # Tags are prefixed per crate (lutgen-v1.1.1), so the match selects CLI tags
   # only and lutgen-studio-v* releases do not bump this version.
-  git describe --long --tags --abbrev=7 --match 'lutgen-v[0-9]*' 2>/dev/null |
-    sed 's/^lutgen-v//;s/\([^-]*-g\)/r\1/;s/-/./g' ||
+  local desc
+  if desc=$(git describe --long --tags --abbrev=7 --match 'lutgen-v[0-9]*' 2>/dev/null); then
+    printf '%s' "$desc" | sed 's/^lutgen-v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+  else
     printf "0.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+  fi
 }
 
 prepare() {
